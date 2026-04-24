@@ -130,6 +130,8 @@ public abstract class AbstractCallbackAnalyzer {
 	protected final MultiMap<SootClass, SootClass> fragmentClassesRev = new HashMultiMap<>();
 	protected final Map<SootClass, Integer> fragmentIDs = new HashMap<>();
 
+	public Map<soot.toolkits.scalar.Pair<SootMethod, Unit>, SootClass> setterCallbackMap = new HashMap<>();
+
 	protected final List<ICallbackFilter> callbackFilters = new ArrayList<>();
 	protected final Set<SootClass> excludedEntryPoints = new HashSet<>();
 
@@ -332,8 +334,10 @@ public abstract class AbstractCallbackAnalyzer {
 								}
 
 								SootClass targetClass = baseType.getSootClass();
-								if (!SystemClassHandler.v().isClassInSystemPackage(targetClass.getName()))
+								if (!SystemClassHandler.v().isClassInSystemPackage(targetClass.getName())) {
 									callbackClasses.add(targetClass);
+									setterCallbackMap.put(new soot.toolkits.scalar.Pair<>(method, stmt), targetClass);
+								}
 							}
 
 							// If we don't have pointsTo information, we take
@@ -351,8 +355,10 @@ public abstract class AbstractCallbackAnalyzer {
 								}
 
 								SootClass targetClass = baseType.getSootClass();
-								if (!SystemClassHandler.v().isClassInSystemPackage(targetClass.getName()))
+								if (!SystemClassHandler.v().isClassInSystemPackage(targetClass.getName())) {
 									callbackClasses.add(targetClass);
+									setterCallbackMap.put(new soot.toolkits.scalar.Pair<>(method, stmt), targetClass);
+								}
 							}
 						}
 					}
@@ -990,6 +996,10 @@ public abstract class AbstractCallbackAnalyzer {
 
 	public MultiMap<SootClass, AndroidCallbackDefinition> getCallbackMethods() {
 		return this.callbackMethods;
+	}
+
+	public Map<soot.toolkits.scalar.Pair<SootMethod, Unit>, SootClass> getSetterCallbackMap() {
+		return this.setterCallbackMap;
 	}
 
 	public MultiMap<SootClass, Integer> getLayoutClasses() {

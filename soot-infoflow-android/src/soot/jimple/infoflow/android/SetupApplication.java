@@ -99,6 +99,8 @@ public class SetupApplication implements ITaintWrapperDataFlowAnalysis {
 	protected MultiMap<SootClass, AndroidCallbackDefinition> callbackMethods = new HashMultiMap<>();
 	protected MultiMap<SootClass, SootClass> fragmentClasses = new HashMultiMap<>();
 
+	public AbstractCallbackAnalyzer callbackAnalyzer;
+
 	protected InfoflowAndroidConfiguration config = new InfoflowAndroidConfiguration();
 
 	protected Set<SootClass> entrypoints = null;
@@ -378,6 +380,14 @@ public class SetupApplication implements ITaintWrapperDataFlowAnalysis {
 		return callbackClasses;
 	}
 
+	public AbstractCallbackAnalyzer getCallbackAnalyzer() {
+		return this.callbackAnalyzer;
+	}
+
+	public MultiMap<SootClass, AndroidCallbackDefinition> getCallbackMethods() {
+		return this.callbackMethods;
+	}
+
 	@Override
 	public void setTaintWrapper(ITaintPropagationWrapper taintWrapper) {
 		this.taintWrapper = taintWrapper;
@@ -655,6 +665,7 @@ public class SetupApplication implements ITaintWrapperDataFlowAnalysis {
 		AbstractCallbackAnalyzer jimpleClass = callbackClasses == null
 				? new DefaultCallbackAnalyzer(config, entryPointClasses, callbackMethods, callbackFile)
 				: new DefaultCallbackAnalyzer(config, entryPointClasses, callbackMethods, callbackClasses);
+		this.callbackAnalyzer = jimpleClass;
 		if (valueProvider != null)
 			jimpleClass.setValueProvider(valueProvider);
 		jimpleClass.addCallbackFilter(new AlienHostComponentFilter(entrypoints));
@@ -1011,6 +1022,7 @@ public class SetupApplication implements ITaintWrapperDataFlowAnalysis {
 		AbstractCallbackAnalyzer jimpleClass = callbackClasses == null
 				? new FastCallbackAnalyzer(config, entryPointClasses, callbackFile)
 				: new FastCallbackAnalyzer(config, entryPointClasses, callbackClasses);
+		this.callbackAnalyzer = jimpleClass;
 		if (valueProvider != null)
 			jimpleClass.setValueProvider(valueProvider);
 		jimpleClass.collectCallbackMethods();
